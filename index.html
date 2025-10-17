@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Thư gửi bạn 💌</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+    :root{
+      --color-env: #ffd6e8;
+      --color-env2: #ffc1dc;
+      --color-flap: #ffb3d9;
+      --color-heart: #ff6699;
+    }
+
+    html,body{
+      width:100%;
+      height:100%;
+      margin:0;
+      background: radial-gradient(circle at center, #ffe9f3 0%, #f9c5d1 100%);
+      overflow:hidden;
+      font-family:'Pacifico',cursive;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* background decorations */
+    .background-deco{ position:absolute; inset:0; overflow:hidden; z-index:1; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8) rotate(0deg); opacity:0; }
+      10%,90% { opacity:1; }
+      100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity:0; }
+    }
+
+    /* envelope */
+    .envlope-wrapper{
+      height:400px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      animation:float 3s ease-in-out infinite;
+      position:relative;
+      z-index:3;
+      flex-direction:column;
+    }
+
+    #envelope{
+      position:relative;
+      width:380px;
+      height:260px;
+      background-color:var(--color-flap);
+      border-radius:8px;
+      box-shadow:0 8px 25px rgba(255,100,150,0.3);
+      cursor:pointer;
+      transition:transform .3s ease;
+    }
+    #envelope:hover{ transform:scale(1.02); }
+
+    .front{ position:absolute; width:0; height:0; z-index:4; }
+
+    .flap{
+      border-left:190px solid transparent;
+      border-right:190px solid transparent;
+      border-top:150px solid var(--color-flap);
+      transform-origin:top;
+      border-radius:6px;
+      pointer-events:none;
+      box-shadow:0 4px 8px rgba(255,150,180,0.3);
+    }
+
+    .pocket{
+      border-left:190px solid var(--color-env);
+      border-right:190px solid var(--color-env);
+      border-bottom:90px solid var(--color-env2);
+      border-top:150px solid transparent;
+      border-bottom-left-radius:8px;
+      border-bottom-right-radius:8px;
+    }
+
+    .letter{
+      position:absolute;
+      background-color:#fff7fb;
+      width:90%;
+      height:90%;
+      top:5%;
+      left:5%;
+      border-radius:10px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:1.3em;
+      color:#d46a84;
+      padding:20px;
+      box-sizing:border-box;
+      transition:transform .8s ease, opacity .6s ease;
+      z-index:2;
+    }
+
+    /* open/close states */
+    .open .flap{ transform:rotateX(180deg); transition:transform .5s ease; z-index:1; }
+    .close .flap{ transform:rotateX(0deg); transition:transform .5s .6s ease; z-index:5; }
+
+    .open .letter{ transform:translateY(-100px) rotate(-1deg); transition:transform .8s .4s ease; }
+    .close .letter{ transform:translateY(0); }
+
+    @keyframes float{ 0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);} }
+
+    .message-text{ opacity:0; transform:translateY(20px); transition:opacity .8s ease, transform .8s ease; }
+    .letter.show-message .message-text{ opacity:1; transform:translateY(0); }
+
+    .typing{
+      display:inline-block;
+      border-right:2px solid #d46a84;
+      white-space:nowrap;
+      overflow:hidden;
+      animation:typing 2s steps(30,end), blink .75s step-end infinite;
+    }
+    @keyframes typing{ from{width:0} to{width:100%} }
+    @keyframes blink{ 50%{border-color:transparent} }
+
+    /* heart explosion overlay */
+    .heart-explosion{
+      position:fixed;
+      inset:0;
+      background: radial-gradient(circle at center, rgba(255,192,203,0.2), rgba(255,105,180,0.6));
+      overflow:hidden;
+      pointer-events:none;
+      display:none;
+      z-index:9000; /* ensure below after-scene but above envelope */
+    }
+
+    .heart{
+      position:absolute;
+      width:40px;height:40px;
+      background:var(--color-heart);
+      transform:rotate(45deg);
+      animation:fly 3.5s ease-in-out forwards;
+      opacity:0.9;
+    }
+    .heart::before,.heart::after{ content:''; position:absolute; width:40px;height:40px; background:var(--color-heart); border-radius:50%; }
+    .heart::before{ top:-20px; left:0; } .heart::after{ left:-20px; top:0; }
+    @keyframes fly{ 0%{transform:translateY(100vh) scale(.6) rotate(45deg);opacity:1;} 100%{transform:translateY(-150vh) scale(1.6) rotate(45deg);opacity:0;} }
+
+    /* clouds below (kept non-invasive) */
+    .cloud {
+      position:absolute;
+      bottom:0;
+      background:#fff;
+      border-radius:50px;
+      height:60px; width:160px;
+      filter:blur(1px); opacity:0.9;
+      animation:moveCloud 60s linear infinite;
+      z-index:1;
+    }
+    .cloud::before, .cloud::after{ content:''; position:absolute; background:#fff; border-radius:50%; }
+    .cloud::before{ width:100px; height:80px; top:-20px; left:10px; }
+    .cloud::after{ width:120px; height:100px; top:-30px; left:60px; }
+    @keyframes moveCloud{ from{transform:translateX(-200px);} to{transform:translateX(100vw);} }
+
+    /* after-scene: ensure background visible and topmost */
+    .after-scene{
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index: 10000; /* VERY high so it overlays everything */
+      background:#270F34; /* solid background so you always see it */
+      overflow:hidden;
+      color:#fff;
+    }
+    .after-inner{
+      width:100%; height:100%; margin:0;
+      background:#270F34; display:flex;
+      align-items:center; justify-content:center; flex-direction:column;
+      position:relative;
+      box-sizing:border-box;
+    }
+
+    /* css-doodle rule (must exist for background effect) */
+    .after-inner css-doodle{
+      --color: @p(#51eaea, #fffde1, #ff9d76, #FB3569);
+      --rule: (
+        :doodle {
+          @grid: 30x1 / 18vmin;
+          --deg: @p(-180deg, 180deg);
+        }
+        :container { perspective: 30vmin; }
+        :after, :before {
+          content: '';
+          background: var(--color);
+          @place-cell: @r(100%) @r(100%);
+          @size: @r(6px);
+          @shape: heart;
+        }
+        @place-cell: center;
+        @size: 100%;
+        box-shadow: @m2(0 0 50px var(--color));
+        background: @m100(
+          radial-gradient(var(--color) 50%, transparent 0)
+          @r(-20%, 120%) @r(-20%, 100%) / 1px 1px
+          no-repeat
+        );
+        will-change: transform, opacity;
+        animation: scale-up 12s linear infinite;
+        animation-delay: calc(-12s / @I * @i);
+        @keyframes scale-up {
+          0%, 95.01%, 100% { transform: translateZ(0) rotate(0); opacity: 0; }
+          10% { opacity: 1; }
+          95% { transform: translateZ(35vmin) rotateZ(@var(--deg)); }
+        }
+      )
+    }
+
+    .after-inner .typewriter{
+      color:#fff; font-size:3em; font-family:monospace; text-align:center;
+      white-space:pre-line; position:absolute; top:50%; left:50%;
+      transform:translate(-50%,-50%); text-shadow:0 0 10px #fff; z-index:2; padding:0 10px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="background-deco" id="deco"></div>
+
+  <div class="envlope-wrapper" id="envWrap">
+    <div id="envelope" class="close" aria-label="phong bi">
+      <div class="front flap"></div>
+      <div class="front pocket"></div>
+      <div class="letter" id="letter">
+        <div class="message-text">Click để mở thư 💌</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- subtle clouds -->
+  <div class="cloud" style="left:10%; animation-delay:0s;"></div>
+  <div class="cloud" style="left:50%; animation-delay:12s;"></div>
+  <div class="cloud" style="left:80%; animation-delay:24s;"></div>
+
+  <div class="heart-explosion" id="heartExplosion" aria-hidden="true"></div>
+
+  <!-- AFTER SCENE (will overlay everything when shown) -->
+  <div class="after-scene" id="afterScene" aria-hidden="true">
+    <div class="after-inner" id="afterInner">
+      <css-doodle use="var(--rule)"></css-doodle>
+      <div class="typewriter" id="typewriter"></div>
+    </div>
+  </div>
+
+  <!-- MUSIC: keep loop optional (loop included) -->
+  <audio id="bgMusic" src="Way Back Home.mp3" preload="auto" loop></audio>
+
+  <!-- css-doodle script (required) -->
+  <script src="https://unpkg.com/css-doodle@0.15.3/css-doodle.min.js"></script>
+
+  <script>
+    const envelope = document.getElementById("envelope");
+    const letter = document.getElementById("letter");
+    const message = letter.querySelector(".message-text");
+    const explosion = document.getElementById("heartExplosion");
+    const envWrap = document.getElementById("envWrap");
+    const afterScene = document.getElementById("afterScene");
+    const deco = document.getElementById("deco");
+    const bgMusic = document.getElementById("bgMusic");
+
+    // background floating symbols
+    const symbols = ['✨','🌸','💖','🌼','⭐','💫'];
+    for (let i=0;i<40;i++){
+      const span = document.createElement('span');
+      span.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      span.style.left = Math.random()*100 + 'vw';
+      span.style.top  = Math.random()*100 + 'vh';
+      span.style.position = 'absolute';
+      span.style.fontSize = (12 + Math.random()*12) + 'px';
+      span.style.opacity = (0.3 + Math.random()*0.7).toString();
+      span.style.animation = 'floatUp ' + (8 + Math.random()*8) + 's linear infinite';
+      deco.appendChild(span);
+    }
+
+    envelope.addEventListener('click', () => {
+      if (!envelope.classList.contains('close')) return;
+      envelope.classList.remove('close');
+      envelope.classList.add('open');
+
+      // play music with fade-in on user click (helps avoid autoplay blocking)
+      bgMusic.volume = 0;
+      bgMusic.play().then(() => {
+        let v = 0;
+        const fade = setInterval(() => {
+          v = Math.min(0.8, v + 0.02);
+          bgMusic.volume = v;
+          if (v >= 0.8) clearInterval(fade);
+        }, 200);
+      }).catch(err => {
+        // if blocked, just ignore — music can start on next user interaction
+        console.warn('Autoplay blocked', err);
+      });
+
+      // typing inside letter
+      setTimeout(()=>{
+        message.innerHTML = '<span class="typing">Tui có món quà cho bạn nè 💖</span>';
+        letter.classList.add('show-message');
+      }, 800);
+
+      // heart explosion
+      setTimeout(()=>{
+        explosion.style.display = 'block';
+        for (let i=0;i<150;i++) createHeart();
+      }, 3000);
+
+      // final transition -> ensure afterScene fully overlays everything
+      setTimeout(()=>{
+        explosion.style.display = 'none';
+        // hide envelope area
+        envWrap.style.display = 'none';
+        // hide floating decorations to avoid overlap
+        deco.style.display = 'none';
+        // show after scene; also force background and z-index to be on top
+        afterScene.style.display = 'block';
+        afterScene.style.zIndex = '10000';
+        afterScene.setAttribute('aria-hidden','false');
+        startTypewriter();
+      }, 5500);
+    });
+
+    function createHeart(){
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.style.left = Math.random()*100 + 'vw';
+      heart.style.bottom = Math.random()*20 + 'vh';
+      heart.style.animationDuration = (2 + Math.random()*2) + 's';
+      heart.style.backgroundColor = `hsl(${Math.random()*20+340},80%,70%)`;
+      explosion.appendChild(heart);
+      setTimeout(()=> heart.remove(), 3500);
+    }
+
+    function startTypewriter(){
+      const texts = [
+        "Bạn ơi !!!!",
+        "Hôm nay là ngày 20/10 á!",
+        "Là ngày phụ nữ Việt Nam á 🌸",
+        "Chúc bạn luôn vui vẻ và xinh đẹp 💕",
+        "Tuy món quà này nhỏ thôi...",
+        "Tuy mình làm không được đẹp",
+        "Nhưng là cả tấm lòng của tui đó nha 💖",
+        "Bạn đừng chê nha",
+        "💖💖💖💖💖💖💖💖💖💖💖💖",
+        "Chúc các có ngày vui vẻ, đừng hung dữ với mấy bạn nam nha 💖💖",
+        "Tụi con trai hiền lắm",
+        "Tóm lại tụi con trai cũng mếm các bạn lắm á 💖",
+        " Đừng đánh tụi tui nữa nha =))",
+        "Yêu các bạn 💖💖💖💖💖",
+      ];
+      let i=0,j=0,cur='',isDel=false;
+      const speed = 100, delayBetween = 1500;
+      const el = document.getElementById('typewriter');
+
+      function type(){
+        if (!isDel && j < texts[i].length){
+          cur += texts[i][j++];
+          el.textContent = cur;
+          setTimeout(type, speed);
+        } else if (!isDel && j === texts[i].length){
+          isDel = true;
+          setTimeout(type, delayBetween);
+        } else if (isDel && j > 0){
+          cur = cur.slice(0,-1);
+          j--;
+          el.textContent = cur;
+          setTimeout(type, speed / 2);
+        } else if (isDel && j === 0){
+          isDel = false;
+          i = (i+1) % texts.length;
+          setTimeout(type, speed);
+        }
+      }
+      type();
+    }
+  </script>
+</body>
+</html>
